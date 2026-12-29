@@ -325,6 +325,14 @@ What are my options for dinner tomorrow at 8 PM?
 - **State Party Size** - Number of people and date/time
 - **Free Bookings Only** - Currently supports free reservations
 
+## Error Handling and Retry Safety
+
+For anyone building an MCP client on these servers. The full contract is in the [error reference](https://mcp.swiggy.com/builders/docs/reference/errors/).
+
+- **No error codes** - Failures come back as `success: false` with an `error.message`. There is no symbolic `error.code`, so check the message along with the HTTP or JSON-RPC status.
+- **Do not retry order placement automatically** - Turn off transport and framework retries for `place_food_order`, `checkout`, `book_table` and `place_event_order`. If the response is lost, the order may still have gone through, and a retry can place it twice. Check first, as described in [Ship to production](https://mcp.swiggy.com/builders/docs/build/ship-to-production/).
+- **Reads can be retried** - On 502, 503 or 504, use exponential backoff with jitter and stop after 5 retries.
+
 ## Important Notes
 
 ⚠️ **Current Limitations** - Third-party app development is not permitted at this time due to ongoing security reviews and compliance requirements. Stay tuned for updates on expanded access.
